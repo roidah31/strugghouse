@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strugg House</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --navy:  #2d3142;
+  --navy2: #3d4260;
+  --teal:  #4a9fa5;
+  --teal2: #3a8a90;
+  --teal-light: #e8f5f6;
+  --teal-mid:   #c2e4e6;
+  --white: #ffffff;
+  --bg:    #f5f6f8;
+  --bg2:   #eceef2;
+  --border:#dde0e8;
+  --border2:#c8cbd6;
+  --text:  #2d3142;
+  --text2: #6b7080;
+  --text3: #9aa0b0;
+  --sidebar-w:220px;
+  --header-h:52px;
+
+  /* status colors — standard */
+  --s-bidding:#2563eb; --s-bidding-bg:#eff6ff;
+  --s-won:#16a34a;     --s-won-bg:#f0fdf4;
+  --s-progress:#d97706;--s-progress-bg:#fffbeb;
+  --s-completed:#0f766e;--s-completed-bg:#f0fdfa;
+  --s-lost:#dc2626;    --s-lost-bg:#fef2f2;
+  --s-lead:#7c3aed;    --s-lead-bg:#f5f3ff;
+}
+
+/* DARK MODE OVERRIDES */
+body.dark{
+  --white: #1e2333;
+  --bg:    #0f1117;
+  --bg2:   #252a3a;
+  --border:#2d3347;
+  --border2:#3d4460;
+  --text:  #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #555c70;
+  --teal-light: rgba(74,159,165,0.12);
+  --teal-mid:   rgba(74,159,165,0.25);
+  --s-bidding-bg:#1e2a4a; --s-won-bg:#0d2a1a;
+  --s-progress-bg:#2a1f0a; --s-completed-bg:#0a2220;
+  --s-lost-bg:#2a0e0e; --s-lead-bg:#1e1530;
+}
+body.dark .topbar{background:#181c27;}
+body.dark .card{background:#1e2333;}
+body.dark .kanban-cards{background:#1e2333;}
+body.dark .kanban-card{background:#252a3a;}
+body.dark .kanban-card:hover{background:#2d3347;border-color:var(--teal);}
+body.dark .kanban-col-header{background:#252a3a;}
+body.dark .kanban-col-count{background:#2d3347;}
+body.dark .roadmap-quarter{background:#1e2333;}
+body.dark .roadmap-q-header{background:#252a3a;}
+body.dark .roadmap-item{background:#252a3a;}
+body.dark .project-row:hover{background:#252a3a;}
+body.dark .project-row.header-row{background:#252a3a;}
+body.dark .leader-row{background:#252a3a;}
+body.dark .rev-metric{background:#252a3a;}
+body.dark .tab-bar{background:#252a3a;}
+body.dark .tab.active{background:#2d3347;}
+body.dark .btn{background:#1e2333;border-color:#3d4460;}
+body.dark .btn:hover{background:#252a3a;}
+body.dark .search-bar{background:#1e2333;border-color:#3d4460;}
+body.dark .chip{background:#1e2333;}
+body.dark .chip.active{background:var(--navy);border-color:var(--navy);}
+body.dark .stat-card{background:#1e2333;}
+body.dark .stat-card:hover{box-shadow:0 0 0 3px rgba(74,159,165,0.15);}
+body.dark .accent-card{background:rgba(74,159,165,0.08);border-color:rgba(74,159,165,0.2);}
+body.dark .toggle-btn{background:#1e2333;border-color:#3d4460;}
+body.dark .toggle-btn:hover:not(.active){border-color:var(--teal);}
+body.dark .content::-webkit-scrollbar-thumb{background:#3d4460;}
+
+/* THEME TOGGLE SWITCH */
+.theme-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.theme-toggle-label{font-size:11px;color:var(--text2);user-select:none;}
+.switch{position:relative;width:36px;height:20px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;background:var(--border2);border-radius:20px;transition:.25s;}
+.slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s;}
+input:checked+.slider{background:var(--navy);}
+input:checked+.slider:before{transform:translateX(16px);}
+
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:13px;transition:background .2s,color .2s;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;z-index:10;}
+.sidebar-logo{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:10px;}
+.logo-mark{width:32px;height:32px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0;}
+.logo-text{font-size:14px;font-weight:600;color:#fff;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:.05em;text-transform:uppercase;}
+
+.sidebar-nav{flex:1;padding:12px 8px;display:flex;flex-direction:column;gap:2px;}
+.nav-section-label{font-size:10px;font-weight:600;color:rgba(255,255,255,0.3);letter-spacing:.08em;text-transform:uppercase;padding:8px 8px 4px;margin-top:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,0.55);font-size:13px;transition:all .15s;border:1px solid transparent;}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);}
+.nav-item.active{background:var(--teal);color:#fff;border-color:rgba(255,255,255,0.15);}
+.nav-item i{font-size:16px;width:18px;text-align:center;}
+.notif-dot{width:6px;height:6px;border-radius:50%;background:#ef4444;margin-left:4px;display:inline-block;vertical-align:middle;}
+
+.sidebar-bottom{padding:12px 8px;border-top:1px solid rgba(255,255,255,0.1);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:500;color:#fff;}
+.user-role{font-size:11px;color:rgba(255,255,255,0.4);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;}
+.topbar-title{font-size:15px;font-weight:600;flex:1;color:var(--navy);}
+.topbar-actions{display:flex;align-items:center;gap:8px;}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;border:1px solid var(--border2);background:var(--white);color:var(--text);transition:all .15s;}
+.btn:hover{background:var(--bg);border-color:var(--teal);}
+.btn i{font-size:14px;}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+.btn-primary:hover{background:var(--navy2);}
+.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal);}
+.btn-teal:hover{background:var(--teal2);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px;display:flex;flex-direction:column;gap:20px;}
+.content::-webkit-scrollbar{width:5px;}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* PAGE */
+.page{display:none;flex-direction:column;gap:20px;}
+.page.active{display:flex;}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:600;color:var(--navy);}
+.card-sub{font-size:11px;color:var(--text3);}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s;}
+.stat-card:hover{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-light);}
+.stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px;}
+.stat-value{font-size:22px;font-weight:700;margin-bottom:2px;color:var(--navy);}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:4px;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:500;}
+.badge-bidding{background:var(--s-bidding-bg);color:var(--s-bidding);}
+.badge-won{background:var(--s-won-bg);color:var(--s-won);}
+.badge-progress{background:var(--s-progress-bg);color:var(--s-progress);}
+.badge-completed{background:var(--s-completed-bg);color:var(--s-completed);}
+.badge-lost{background:var(--s-lost-bg);color:var(--s-lost);}
+.badge-lead{background:var(--s-lead-bg);color:var(--s-lead);}
+.badge-navy{background:var(--navy);color:#fff;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--bg2);border-radius:3px;height:5px;}
+.progress-fill{height:5px;border-radius:3px;}
+
+/* ASSIGNEES */
+.assignees{display:flex;}
+.assignee-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;margin-left:-5px;border:2px solid var(--white);color:#fff;}
+.assignee-dot:first-child{margin-left:0;}
+
+/* PROJECT TABLE */
+.project-list{display:flex;flex-direction:column;gap:0;}
+.project-row{display:grid;grid-template-columns:2fr 1fr 100px 80px 90px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);gap:12px;cursor:pointer;transition:background .15s;}
+.project-row:last-child{border-bottom:none;}
+.project-row:hover{background:var(--bg);}
+.project-row.header-row{background:var(--bg);cursor:default;padding:8px 16px;}
+.project-row.header-row span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-weight:600;}
+.project-name{font-size:13px;font-weight:500;color:var(--navy);}
+.project-client{font-size:11px;color:var(--text3);margin-top:1px;}
+
+/* TWO/THREE COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.three-col{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+
+/* TAB BAR */
+.tab-bar{display:flex;gap:2px;background:var(--bg2);border-radius:9px;padding:3px;border:1px solid var(--border);align-self:flex-start;}
+.tab{padding:5px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);transition:all .15s;}
+.tab.active{background:var(--white);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.tab:hover:not(.active){color:var(--navy);}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:220px;}
+.search-bar input{background:none;border:none;outline:none;font-size:12px;color:var(--navy);width:100%;}
+.search-bar input::placeholder{color:var(--text3);}
+.search-bar i{color:var(--text3);font-size:14px;}
+
+/* FILTER CHIPS */
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:4px 10px;border-radius:6px;font-size:11px;border:1px solid var(--border);cursor:pointer;color:var(--text2);transition:all .15s;background:var(--white);}
+.chip.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+.chip:hover:not(.active){border-color:var(--teal);color:var(--teal);}
+
+/* ACTIVITY */
+.activity-list{display:flex;flex-direction:column;}
+.activity-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.activity-text{font-size:12px;color:var(--text2);line-height:1.5;}
+.activity-text strong{color:var(--navy);font-weight:500;}
+.activity-time{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* LEADERBOARD */
+.leaderboard{display:flex;flex-direction:column;gap:8px;}
+.leader-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);}
+.leader-rank{font-size:11px;color:var(--text3);font-weight:600;width:18px;}
+.leader-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;}
+.leader-name{font-size:12px;font-weight:500;flex:1;color:var(--navy);}
+.leader-stat{font-size:11px;color:var(--text3);}
+.leader-amount{font-size:12px;font-weight:700;color:var(--teal);}
+
+/* REV METRIC */
+.rev-metric{padding:10px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
+.rev-metric-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.rev-metric-value{font-size:18px;font-weight:700;color:var(--navy);}
+
+/* KANBAN */
+.kanban-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;}
+.kanban-board::-webkit-scrollbar{height:4px;}
+.kanban-board::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.kanban-col{min-width:200px;flex:1;}
+.kanban-col-header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px 8px 0 0;background:var(--bg2);border:1px solid var(--border);border-bottom:none;}
+.kanban-col-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--navy);}
+.kanban-col-count{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--white);color:var(--text2);border:1px solid var(--border);}
+.kanban-cards{border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:8px;background:var(--white);display:flex;flex-direction:column;gap:6px;min-height:80px;}
+.kanban-card{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:10px;cursor:pointer;transition:all .15s;}
+.kanban-card:hover{border-color:var(--teal);background:var(--white);}
+.kanban-card-name{font-size:12px;font-weight:500;color:var(--navy);margin-bottom:4px;}
+.kanban-card-client{font-size:10px;color:var(--text3);margin-bottom:6px;}
+.kanban-card-footer{display:flex;align-items:center;justify-content:space-between;}
+.kanban-card-value{font-size:11px;font-weight:600;color:var(--teal);}
+.kanban-card-date{font-size:10px;color:var(--text3);}
+
+/* PIPELINE TOGGLE */
+.pipeline-toggle{display:flex;align-items:center;gap:8px;}
+.toggle-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--white);color:var(--text2);transition:all .15s;}
+.toggle-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.toggle-btn:hover:not(.active){border-color:var(--teal);color:var(--teal);}
+.toggle-btn i{font-size:14px;}
+
+/* GANTT (Pipeline Timeline) */
+.gantt-wrap{overflow-x:auto;}
+.gantt-wrap::-webkit-scrollbar{height:4px;}
+.gantt-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.gantt-table{min-width:860px;width:100%;border-collapse:collapse;}
+.gantt-head th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:8px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg2);font-weight:600;}
+.gantt-month-th{text-align:center;border-left:1px solid var(--border);padding:8px 4px;}
+.gantt-row td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.gantt-row:last-child td{border-bottom:none;}
+.gantt-row:hover{background:var(--bg);}
+.gantt-proj-name{font-size:12px;font-weight:500;color:var(--navy);}
+.gantt-proj-client{font-size:10px;color:var(--text3);}
+.gantt-timeline{position:relative;height:28px;border-left:1px solid var(--border);}
+.gantt-bar{position:absolute;height:18px;top:5px;border-radius:4px;display:flex;align-items:center;padding:0 6px;font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;cursor:pointer;transition:filter .15s;}
+.gantt-bar:hover{filter:brightness(0.9);}
+.today-line{position:absolute;top:0;bottom:0;width:1.5px;background:#ef4444;opacity:0.7;pointer-events:none;z-index:2;}
+
+/* ROADMAP */
+.roadmap-quarter{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--white);}
+.roadmap-q-header{padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.roadmap-q-title{font-size:12px;font-weight:600;color:var(--navy);}
+.roadmap-items{padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.roadmap-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);cursor:pointer;transition:border-color .15s;}
+.roadmap-item:hover{border-color:var(--teal);}
+.roadmap-item-bar{flex:1;height:6px;border-radius:3px;background:var(--bg2);overflow:hidden;}
+.roadmap-item-fill{height:6px;border-radius:3px;}
+.roadmap-item-label{font-size:12px;font-weight:500;color:var(--navy);min-width:170px;}
+.roadmap-item-pct{font-size:11px;color:var(--text3);min-width:34px;text-align:right;}
+
+/* PROGRAMMER CARDS */
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+
+/* TEAL ACCENT CARD */
+.accent-card{background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:10px;padding:14px 16px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">SH</div>
+    <div>
+      <div class="logo-text">Strugg House</div>
+      <div class="logo-sub">Dashboard</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+    <div class="nav-item" onclick="showPage('pipeline',this)"><i class="ti ti-git-pull-request"></i> Pipeline <span class="notif-dot"></span></div>
+    <div class="nav-item" onclick="showPage('projects',this)"><i class="ti ti-folder"></i> Projects</div>
+    <div class="nav-item" onclick="showPage('gantt',this)"><i class="ti ti-timeline"></i> Timeline</div>
+    <div class="nav-item" onclick="showPage('roadmap',this)"><i class="ti ti-road"></i> Roadmap</div>
+    <div class="nav-section-label">Team</div>
+    <div class="nav-item" onclick="showPage('programmers',this)"><i class="ti ti-users"></i> Programmers</div>
+    <div class="nav-item" onclick="showPage('revenue',this)"><i class="ti ti-chart-line"></i> Revenue</div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar">AD</div>
+      <div>
+        <div class="user-name">Admin</div>
+        <div class="user-role">admin@strugghouse.com</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="page-title">Dashboard</span>
+    <div class="topbar-actions">
+      <div class="search-bar"><i class="ti ti-search"></i><input type="text" placeholder="Search projects..."></div>
+      <label class="theme-toggle" title="Toggle light/dark mode">
+        <span class="theme-toggle-label" id="theme-label">Light</span>
+        <div class="switch"><input type="checkbox" id="theme-switch" onchange="toggleTheme(this)"><span class="slider"></span></div>
+        <i class="ti ti-moon" style="font-size:15px;color:var(--text2)"></i>
+      </label>
+      <div class="btn"><i class="ti ti-bell"></i></div>
+      <div class="btn btn-teal" onclick="showPage('pipeline',document.querySelector('[onclick*=pipeline]'))"><i class="ti ti-plus"></i> New Project</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Welcome back, Admin 👋</div>
+        <div style="color:var(--text3);font-size:12px;">Here's what's happening at Strugg House</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card" onclick="showPage('pipeline',document.querySelector('[onclick*=pipeline]'))">
+          <div class="stat-icon" style="background:var(--s-bidding-bg);color:var(--s-bidding)"><i class="ti ti-pencil"></i></div>
+          <div class="stat-value" style="color:var(--s-bidding)">3</div>
+          <div class="stat-label">Bidding</div>
+          <div class="stat-sub">+1 this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--s-won-bg);color:var(--s-won)"><i class="ti ti-check"></i></div>
+          <div class="stat-value" style="color:var(--s-won)">5</div>
+          <div class="stat-label">Won</div>
+          <div class="stat-sub">Rp 187.5M value</div>
+        </div>
+        <div class="stat-card" onclick="showPage('gantt',document.querySelector('[onclick*=gantt]'))">
+          <div class="stat-icon" style="background:var(--s-progress-bg);color:var(--s-progress)"><i class="ti ti-loader"></i></div>
+          <div class="stat-value" style="color:var(--s-progress)">4</div>
+          <div class="stat-label">In Progress</div>
+          <div class="stat-sub">2 near deadline</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--teal-light);color:var(--teal)"><i class="ti ti-trending-up"></i></div>
+          <div class="stat-value" style="color:var(--teal)">8</div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-sub">Rp 320M earned</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--s-lost-bg);color:var(--s-lost)"><i class="ti ti-x"></i></div>
+          <div class="stat-value" style="color:var(--s-lost)">2</div>
+          <div class="stat-label">Lost</div>
+          <div class="stat-sub">This quarter</div>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Active Projects</div><div class="card-sub">Currently in progress</div></div>
+            <div class="btn" onclick="showPage('projects',document.querySelector('[onclick*=projects]'))">View all <i class="ti ti-arrow-right" style="font-size:12px"></i></div>
+          </div>
+          <div class="project-list">
+            <div class="project-row header-row" style="border-radius:8px;">
+              <span>Project</span><span>Assignees</span><span>Status</span><span>Progress</span><span>Value</span>
+            </div>
+            <div class="project-row">
+              <div><div class="project-name">Clinic Erp</div><div class="project-client">Dinkes Surabaya</div></div>
+              <div class="assignees"><div class="assignee-dot" style="background:var(--teal)">AR</div><div class="assignee-dot" style="background:var(--navy)">BI</div></div>
+              <span class="badge badge-progress">In Progress</span>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:65%;background:var(--s-progress)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">65%</div></div>
+              <div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 15M</div>
+            </div>
+            <div class="project-row">
+              <div><div class="project-name">UAB Website Redesign</div><div class="project-client">Univ. Adi Buana</div></div>
+              <div class="assignees"><div class="assignee-dot" style="background:var(--s-won)">AS</div><div class="assignee-dot" style="background:var(--s-progress)">FA</div></div>
+              <span class="badge badge-progress">In Progress</span>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:40%;background:var(--s-progress)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">40%</div></div>
+              <div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 22M</div>
+            </div>
+            <div class="project-row">
+              <div><div class="project-name">Asset Management PGRI</div><div class="project-client">Universitas PGRI</div></div>
+              <div class="assignees"><div class="assignee-dot" style="background:var(--s-lost)">BI</div><div class="assignee-dot" style="background:var(--teal)">FA</div></div>
+              <span class="badge badge-progress">In Progress</span>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:80%;background:var(--teal)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">80%</div></div>
+              <div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 35M</div>
+            </div>
+            <div class="project-row">
+              <div><div class="project-name">SIAKAD API Integration</div><div class="project-client">Internal</div></div>
+              <div class="assignees"><div class="assignee-dot" style="background:var(--navy)">AR</div></div>
+              <span class="badge badge-progress">In Progress</span>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:25%;background:var(--s-lost)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">25%</div></div>
+              <div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 8M</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Activity</div></div>
+          <div class="activity-list">
+            <div class="activity-item"><div class="activity-dot" style="background:var(--s-won)"></div><div><div class="activity-text"><strong>UAB Website</strong> bid was won 🎉</div><div class="activity-time">2 hours ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:var(--teal)"></div><div><div class="activity-text"><strong>Arif</strong> completed milestone on Puskesmas</div><div class="activity-time">5 hours ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:var(--s-bidding)"></div><div><div class="activity-text">New bid submitted for <strong>Helpdesk App</strong></div><div class="activity-time">1 day ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:var(--navy)"></div><div><div class="activity-text"><strong>Roidah</strong> added to Asset Management</div><div class="activity-time">2 days ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:var(--s-progress)"></div><div><div class="activity-text"><strong>SIAKAD</strong> deadline updated</div><div class="activity-time">3 days ago</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Revenue Overview</div><div class="card-sub">Monthly earnings — 2025</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+          <div class="rev-metric"><div class="rev-metric-label">Total Earned</div><div class="rev-metric-value" style="color:var(--teal)">Rp 320M</div></div>
+          <div class="rev-metric"><div class="rev-metric-label">This Month</div><div class="rev-metric-value">Rp 42.5M</div></div>
+          <div class="rev-metric"><div class="rev-metric-label">Pipeline Value</div><div class="rev-metric-value" style="color:var(--s-bidding)">Rp 187.5M</div></div>
+        </div>
+        <div style="position:relative;width:100%;height:160px;">
+          <canvas id="revenueChart" role="img" aria-label="Bar chart of monthly revenue Jan-Jun 2025">Monthly revenue 2025</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PIPELINE ===== -->
+    <div class="page" id="page-pipeline">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Sales Pipeline</div>
+          <div style="color:var(--text3);font-size:12px;">Track deals from lead to closing</div>
+        </div>
+        <div class="pipeline-toggle">
+          <div class="toggle-btn active" id="btn-kanban" onclick="switchPipelineView('kanban')"><i class="ti ti-layout-columns"></i> Kanban</div>
+          <div class="toggle-btn" id="btn-timeline" onclick="switchPipelineView('timeline')"><i class="ti ti-timeline"></i> Timeline</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-lead-bg);color:var(--s-lead)"><i class="ti ti-send"></i></div><div class="stat-value" style="color:var(--s-lead)">3</div><div class="stat-label">Leads</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-bidding-bg);color:var(--s-bidding)"><i class="ti ti-file-invoice"></i></div><div class="stat-value" style="color:var(--s-bidding)">4</div><div class="stat-label">Quotation Sent</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-progress-bg);color:var(--s-progress)"><i class="ti ti-presentation"></i></div><div class="stat-value" style="color:var(--s-progress)">2</div><div class="stat-label">Presentation</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-won-bg);color:var(--s-won)"><i class="ti ti-handshake"></i></div><div class="stat-value" style="color:var(--s-won)">5</div><div class="stat-label">Deal / Won</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-lost-bg);color:var(--s-lost)"><i class="ti ti-x"></i></div><div class="stat-value" style="color:var(--s-lost)">2</div><div class="stat-label">Lost</div></div>
+      </div>
+
+      <!-- KANBAN VIEW -->
+      <div id="view-kanban">
+        <div class="kanban-board">
+          <div class="kanban-col">
+            <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-lead)">Leads</span><span class="kanban-col-count">3</span></div>
+            <div class="kanban-cards">
+              <div class="kanban-card"><div class="kanban-card-name">Helpdesk App</div><div class="kanban-card-client">RS Haji Surabaya</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 18M</span><span class="kanban-card-date">10 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Inventory System</div><div class="kanban-card-client">PT Maju Jaya</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 30M</span><span class="kanban-card-date">8 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">E-Learning Platform</div><div class="kanban-card-client">SMK Negeri 5</div><div class="kanban-card-footer"><span class="kanban-card-value">~Rp 25M</span><span class="kanban-card-date">5 Jun</span></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-bidding)">Quotation Sent</span><span class="kanban-col-count">4</span></div>
+            <div class="kanban-cards">
+              <div class="kanban-card"><div class="kanban-card-name">CRM System</div><div class="kanban-card-client">CV Berkah Abadi</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 45M</span><span class="kanban-card-date">Kirim 1 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Mobile App Kasir</div><div class="kanban-card-client">Toko Makmur</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 12M</span><span class="kanban-card-date">Kirim 28 Mei</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">HR Management</div><div class="kanban-card-client">PT Sejahtera</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 55M</span><span class="kanban-card-date">Kirim 25 Mei</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">POS Integration</div><div class="kanban-card-client">Café Nusantara</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 8M</span><span class="kanban-card-date">Kirim 20 Mei</span></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-progress)">Presentation</span><span class="kanban-col-count">2</span></div>
+            <div class="kanban-cards">
+              <div class="kanban-card"><div class="kanban-card-name">Smart Presensi</div><div class="kanban-card-client">Pabrik Surya Mas</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 28M</span><span class="kanban-card-date">15 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Reporting Dashboard</div><div class="kanban-card-client">Dinas Pendidikan</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 40M</span><span class="kanban-card-date">18 Jun</span></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-won)">Deal / Won</span><span class="kanban-col-count">5</span></div>
+            <div class="kanban-cards">
+              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">Puskesmas System</div><div class="kanban-card-client">Dinkes Surabaya</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 15M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
+              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">UAB Website</div><div class="kanban-card-client">Univ. Adi Buana</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 22M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
+              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">Asset Management</div><div class="kanban-card-client">Univ. PGRI</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 35M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-lost)">Lost</span><span class="kanban-col-count">2</span></div>
+            <div class="kanban-cards">
+              <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-name">Web Profil Desa</div><div class="kanban-card-client">Desa Rungkut</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 5M</span><span class="badge badge-lost" style="font-size:10px;padding:1px 6px">Lost</span></div></div>
+              <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-name">Absensi QR</div><div class="kanban-card-client">SMA Negeri 2</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 10M</span><span class="badge badge-lost" style="font-size:10px;padding:1px 6px">Lost</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE VIEW (hidden by default) -->
+      <div id="view-timeline" style="display:none;">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+            <i class="ti ti-info-circle" style="color:var(--teal);font-size:14px;"></i>
+            <span style="font-size:11px;color:var(--text2);">Garis merah = hari ini · Bar menunjukkan durasi dari tanggal masuk lead hingga estimasi closing</span>
+          </div>
+          <div class="gantt-wrap" style="padding:0;">
+            <table class="gantt-table">
+              <thead>
+                <tr>
+                  <th style="min-width:150px;padding:8px 14px;">Deal / Lead</th>
+                  <th style="min-width:80px;">Stage</th>
+                  <th style="min-width:80px;">Nilai</th>
+                  <th class="gantt-month-th">W1<br><span style="font-size:9px;font-weight:400;">Jun</span></th>
+                  <th class="gantt-month-th">W2<br><span style="font-size:9px;font-weight:400;">Jun</span></th>
+                  <th class="gantt-month-th">W3<br><span style="font-size:9px;font-weight:400;">Jun</span></th>
+                  <th class="gantt-month-th">W4<br><span style="font-size:9px;font-weight:400;">Jun</span></th>
+                  <th class="gantt-month-th">W1<br><span style="font-size:9px;font-weight:400;">Jul</span></th>
+                  <th class="gantt-month-th">W2<br><span style="font-size:9px;font-weight:400;">Jul</span></th>
+                  <th class="gantt-month-th">W3<br><span style="font-size:9px;font-weight:400;">Jul</span></th>
+                  <th class="gantt-month-th">W4<br><span style="font-size:9px;font-weight:400;">Jul</span></th>
+                </tr>
+              </thead>
+              <tbody id="pipeline-gantt-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Legend -->
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-lead);display:inline-block;opacity:.7"></span>Lead</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-bidding);display:inline-block;opacity:.7"></span>Quotation</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-progress);display:inline-block;opacity:.7"></span>Presentation</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-won);display:inline-block;opacity:.7"></span>Won</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-lost);display:inline-block;opacity:.7"></span>Lost</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROJECTS ===== -->
+    <div class="page" id="page-projects">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div><div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Projects</div><div style="color:var(--text3);font-size:12px;">12 / 22 Projects</div></div>
+        <div class="btn btn-teal"><i class="ti ti-plus"></i> New Project</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="search-bar" style="width:300px;"><i class="ti ti-search"></i><input type="text" placeholder="Search by project name, client..."></div>
+        <div class="filter-chips">
+          <div class="chip active">All</div><div class="chip">Bidding</div><div class="chip">Won</div><div class="chip">In Progress</div><div class="chip">Completed</div><div class="chip">Lost</div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="project-list">
+          <div class="project-row header-row"><span>Project / Client</span><span>Assignees</span><span>Status</span><span>Progress</span><span>Value</span></div>
+          <div class="project-row"><div><div class="project-name">Clinic Erp System</div><div class="project-client">Dinkes Surabaya</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--teal)">AR</div><div class="assignee-dot" style="background:var(--navy)">BI</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:65%;background:var(--s-progress)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">65%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 15M</div></div>
+          <div class="project-row"><div><div class="project-name">UAB Website Redesign</div><div class="project-client">Univ. Adi Buana</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-won)">AS</div><div class="assignee-dot" style="background:var(--s-progress)">FA</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:40%;background:var(--s-progress)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">40%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 22M</div></div>
+          <div class="project-row"><div><div class="project-name">Asset Management PGRI</div><div class="project-client">Universitas PGRI</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-lost)">BI</div><div class="assignee-dot" style="background:var(--teal)">FA</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:80%;background:var(--teal)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">80%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 35M</div></div>
+          <div class="project-row"><div><div class="project-name">SIAKAD API Integration</div><div class="project-client">Internal</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--navy)">AR</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:25%;background:var(--s-lost)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">25%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 8M</div></div>
+          <div class="project-row"><div><div class="project-name">Fun Run Event Landing</div><div class="project-client">UAB Event</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--navy2)">RO</div></div><span class="badge badge-completed">Completed</span><div><div class="progress-wrap"><div class="progress-fill" style="width:100%;background:var(--s-completed)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">100%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 5M</div></div>
+          <div class="project-row"><div><div class="project-name">Cashier Umkm MVP</div><div class="project-client">damin.com</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-progress)">AR</div><div class="assignee-dot" style="background:var(--teal)">AS</div></div><span class="badge badge-bidding">Bidding</span><div><div class="progress-wrap"><div class="progress-fill" style="width:0%"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">—</div></div><div style="font-size:12px;font-weight:700;color:var(--s-bidding)">Rp 50M</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TIMELINE (PROJECT GANTT) ===== -->
+    <div class="page" id="page-gantt">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div><div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Timeline — Project Gantt</div><div style="color:var(--text3);font-size:12px;">Project schedule Jan – Dec 2025 · Garis merah = hari ini</div></div>
+        <div class="tab-bar"><div class="tab active">Monthly</div><div class="tab">Weekly</div><div class="tab">Quarterly</div></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="gantt-wrap">
+          <table class="gantt-table">
+            <thead>
+              <tr>
+                <th style="min-width:150px;padding:8px 14px;">Project</th>
+                <th style="min-width:90px;">Status</th>
+                <th class="gantt-month-th">Jan</th><th class="gantt-month-th">Feb</th><th class="gantt-month-th">Mar</th><th class="gantt-month-th">Apr</th><th class="gantt-month-th">May</th><th class="gantt-month-th">Jun</th><th class="gantt-month-th">Jul</th><th class="gantt-month-th">Aug</th><th class="gantt-month-th">Sep</th><th class="gantt-month-th">Oct</th><th class="gantt-month-th">Nov</th><th class="gantt-month-th">Dec</th>
+              </tr>
+            </thead>
+            <tbody id="gantt-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROADMAP ===== -->
+    <div class="page" id="page-roadmap">
+      <div><div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Roadmap 2025</div><div style="color:var(--text3);font-size:12px;">High-level project delivery plan by quarter</div></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-completed);display:inline-block"></span>Completed</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-progress);display:inline-block"></span>In Progress</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-bidding);display:inline-block"></span>Planned</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--s-lead);display:inline-block"></span>Bidding</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="roadmap-quarter"><div class="roadmap-q-header"><div class="roadmap-q-title">Q1 2025 — Jan, Feb, Mar</div><span class="badge badge-completed">3 Completed</span></div><div class="roadmap-items"><div class="roadmap-item"><div class="roadmap-item-label">SIAKAD WhatsApp Blast</div><span class="badge badge-completed" style="font-size:10px">Done</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:100%;background:var(--s-completed)"></div></div><div class="roadmap-item-pct">100%</div></div><div class="roadmap-item"><div class="roadmap-item-label">Fun Run Landing Page</div><span class="badge badge-completed" style="font-size:10px">Done</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:100%;background:var(--s-completed)"></div></div><div class="roadmap-item-pct">100%</div></div><div class="roadmap-item"><div class="roadmap-item-label">damin.com Landing</div><span class="badge badge-completed" style="font-size:10px">Done</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:100%;background:var(--s-completed)"></div></div><div class="roadmap-item-pct">100%</div></div></div></div>
+        <div class="roadmap-quarter"><div class="roadmap-q-header"><div class="roadmap-q-title">Q2 2025 — Apr, May, Jun</div><span class="badge badge-progress">In Progress</span></div><div class="roadmap-items"><div class="roadmap-item"><div class="roadmap-item-label">Clinic Erp System</div><span class="badge badge-progress" style="font-size:10px">65%</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:65%;background:var(--s-progress)"></div></div><div class="roadmap-item-pct">65%</div></div><div class="roadmap-item"><div class="roadmap-item-label">Asset Management PGRI</div><span class="badge badge-progress" style="font-size:10px">80%</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:80%;background:var(--s-progress)"></div></div><div class="roadmap-item-pct">80%</div></div><div class="roadmap-item"><div class="roadmap-item-label">UAB Website Redesign</div><span class="badge badge-progress" style="font-size:10px">40%</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:40%;background:var(--s-progress)"></div></div><div class="roadmap-item-pct">40%</div></div></div></div>
+        <div class="roadmap-quarter"><div class="roadmap-q-header"><div class="roadmap-q-title">Q3 2025 — Jul, Aug, Sep</div><span class="badge badge-bidding">Planned</span></div><div class="roadmap-items"><div class="roadmap-item"><div class="roadmap-item-label">Cashier Umkm MVP Launch</div><span class="badge badge-bidding" style="font-size:10px">Planned</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:15%;background:var(--s-bidding)"></div></div><div class="roadmap-item-pct">15%</div></div><div class="roadmap-item"><div class="roadmap-item-label">Damin Learn Beta</div><span class="badge badge-bidding" style="font-size:10px">Planned</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:5%;background:var(--s-bidding)"></div></div><div class="roadmap-item-pct">5%</div></div><div class="roadmap-item"><div class="roadmap-item-label">SIAKAD API Integration</div><span class="badge badge-progress" style="font-size:10px">25%</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:25%;background:var(--s-progress)"></div></div><div class="roadmap-item-pct">25%</div></div></div></div>
+        <div class="roadmap-quarter"><div class="roadmap-q-header"><div class="roadmap-q-title">Q4 2025 — Oct, Nov, Dec</div><span class="badge badge-lead">Bidding</span></div><div class="roadmap-items"><div class="roadmap-item"><div class="roadmap-item-label">HR Management System</div><span class="badge badge-lead" style="font-size:10px">Bidding</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:0%"></div></div><div class="roadmap-item-pct">—</div></div><div class="roadmap-item"><div class="roadmap-item-label">Smart Presensi Factory</div><span class="badge badge-lead" style="font-size:10px">Bidding</span><div class="roadmap-item-bar"><div class="roadmap-item-fill" style="width:0%"></div></div><div class="roadmap-item-pct">—</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== PROGRAMMERS ===== -->
+    <div class="page" id="page-programmers">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div><div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Programmers</div><div style="color:var(--text3);font-size:12px;">5 Members</div></div>
+        <div class="btn btn-teal"><i class="ti ti-plus"></i> Add Programmer</div>
+      </div>
+      <div class="prog-grid">
+        <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;"><div style="width:44px;height:44px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">AR</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--navy);">Arif</div><div style="font-size:11px;color:var(--text3);">a@gmail.com</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">3 projects active</div></div><div style="display:flex;gap:6px;"><div class="btn" style="padding:5px 8px;"><i class="ti ti-edit" style="font-size:13px"></i></div><div class="btn" style="padding:5px 8px;color:var(--s-lost);border-color:var(--s-lost-bg)"><i class="ti ti-trash" style="font-size:13px"></i></div></div></div>
+        <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;"><div style="width:44px;height:44px;border-radius:10px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">AS</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--navy);">Arsya</div><div style="font-size:11px;color:var(--text3);">x@gmail.com</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">2 projects active</div></div><div style="display:flex;gap:6px;"><div class="btn" style="padding:5px 8px;"><i class="ti ti-edit" style="font-size:13px"></i></div><div class="btn" style="padding:5px 8px;color:var(--s-lost);border-color:var(--s-lost-bg)"><i class="ti ti-trash" style="font-size:13px"></i></div></div></div>
+        <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;"><div style="width:44px;height:44px;border-radius:10px;background:var(--teal2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">BI</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--navy);">Bilal</div><div style="font-size:11px;color:var(--text3);">renaldybys@gmail.com</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">2 projects active</div></div><div style="display:flex;gap:6px;"><div class="btn" style="padding:5px 8px;"><i class="ti ti-edit" style="font-size:13px"></i></div><div class="btn" style="padding:5px 8px;color:var(--s-lost);border-color:var(--s-lost-bg)"><i class="ti ti-trash" style="font-size:13px"></i></div></div></div>
+        <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;"><div style="width:44px;height:44px;border-radius:10px;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">FA</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--navy);">Farid</div><div style="font-size:11px;color:var(--text3);">F@gmail.com</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">2 projects active</div></div><div style="display:flex;gap:6px;"><div class="btn" style="padding:5px 8px;"><i class="ti ti-edit" style="font-size:13px"></i></div><div class="btn" style="padding:5px 8px;color:var(--s-lost);border-color:var(--s-lost-bg)"><i class="ti ti-trash" style="font-size:13px"></i></div></div></div>
+        <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;"><div style="width:44px;height:44px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;">RO</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--navy);">Roidah</div><div style="font-size:11px;color:var(--text3);">r@gmail.com</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">1 project active</div></div><div style="display:flex;gap:6px;"><div class="btn" style="padding:5px 8px;"><i class="ti ti-edit" style="font-size:13px"></i></div><div class="btn" style="padding:5px 8px;color:var(--s-lost);border-color:var(--s-lost-bg)"><i class="ti ti-trash" style="font-size:13px"></i></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== REVENUE ===== -->
+    <div class="page" id="page-revenue">
+      <div><div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Revenue</div><div style="color:var(--text3);font-size:12px;">Earnings breakdown per programmer</div></div>
+      <div class="accent-card">
+        <div style="font-size:13px;font-weight:600;color:var(--teal2);margin-bottom:8px;">Revenue Rules</div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy)"><i class="ti ti-trending-up" style="color:var(--teal);font-size:16px;"></i>Bidder earns <strong>10%</strong> when bid is won</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy)"><i class="ti ti-bolt" style="color:var(--s-progress);font-size:16px;"></i>Assignees split <strong>85%</strong> equally on completion</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy)"><i class="ti ti-building" style="color:var(--navy);font-size:16px;"></i>Company saves <strong>5%</strong> per completed project</div>
+        </div>
+      </div>
+      <div class="leaderboard">
+        <div class="leader-row"><div class="leader-rank">#1</div><div class="leader-avatar" style="background:var(--teal)">AR</div><div style="flex:1;"><div class="leader-name">Arif</div><div class="leader-stat">3 bids won · 5 projects completed</div></div><div class="leader-amount">Rp 24.5M</div></div>
+        <div class="leader-row"><div class="leader-rank">#2</div><div class="leader-avatar" style="background:var(--navy)">BI</div><div style="flex:1;"><div class="leader-name">Bilal</div><div class="leader-stat">2 bids won · 4 projects completed</div></div><div class="leader-amount">Rp 18.2M</div></div>
+        <div class="leader-row"><div class="leader-rank">#3</div><div class="leader-avatar" style="background:var(--teal2)">AS</div><div style="flex:1;"><div class="leader-name">Arsya</div><div class="leader-stat">2 bids won · 3 projects completed</div></div><div class="leader-amount">Rp 15.8M</div></div>
+        <div class="leader-row"><div class="leader-rank">#4</div><div class="leader-avatar" style="background:var(--navy2)">FA</div><div style="flex:1;"><div class="leader-name">Farid</div><div class="leader-stat">1 bid won · 3 projects completed</div></div><div class="leader-amount">Rp 12.1M</div></div>
+        <div class="leader-row"><div class="leader-rank">#5</div><div class="leader-avatar" style="background:var(--teal)">RO</div><div style="flex:1;"><div class="leader-name">Roidah</div><div class="leader-stat">1 bid won · 2 projects completed</div></div><div class="leader-amount">Rp 8.4M</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function toggleTheme(cb){
+  document.body.classList.toggle('dark', cb.checked);
+  document.getElementById('theme-label').textContent = cb.checked ? 'Dark' : 'Light';
+}
+
+var pageTitle = {dashboard:'Dashboard',pipeline:'Sales Pipeline',projects:'Projects',gantt:'Timeline',roadmap:'Roadmap',programmers:'Programmers',revenue:'Revenue'};
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  var pg = document.getElementById('page-'+name);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitle[name]||name;
+  if(name==='dashboard') setTimeout(initRevenueChart,100);
+}
+
+var revenueChart=null;
+function initRevenueChart(){
+  var canvas=document.getElementById('revenueChart');
+  if(!canvas||revenueChart) return;
+  revenueChart=new Chart(canvas,{
+    type:'bar',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[{
+        label:'Revenue (Juta Rp)',
+        data:[18,25,32,28,42,38,0,0,0,0,0,0],
+        backgroundColor:function(ctx){return ctx.dataIndex>=6?'rgba(74,159,165,0.15)':'rgba(74,159,165,0.75)';},
+        borderColor:'rgba(74,159,165,1)',
+        borderWidth:1,borderRadius:5
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#9aa0b0',font:{size:11}}},
+        y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#9aa0b0',font:{size:11},callback:function(v){return 'Rp '+v+'M';}}}
+      }
+    }
+  });
+}
+setTimeout(initRevenueChart,300);
+
+/* ---- GANTT (project timeline) ---- */
+var ganttProjects=[
+  {name:'Clinic Erp',client:'Dinkes Surabaya',status:'progress',start:3,end:6},
+  {name:'UAB Website',client:'Univ. Adi Buana',status:'progress',start:4,end:7},
+  {name:'Asset Management',client:'Univ. PGRI',status:'progress',start:2,end:6},
+  {name:'SIAKAD Integration',client:'Internal',status:'progress',start:5,end:9},
+  {name:'Cashier Umkm MVP',client:'damin.com',status:'bidding',start:7,end:10},
+  {name:'Damin Learn',client:'damin.com',status:'bidding',start:8,end:12},
+  {name:'Fun Run Landing',client:'UAB Event',status:'completed',start:1,end:2},
+  {name:'damin.com Landing',client:'damin.com',status:'completed',start:1,end:3}
+];
+
+var statusColors={
+  progress:{bg:'rgba(217,119,6,0.15)',border:'rgba(217,119,6,0.7)',text:'#92400e'},
+  bidding:{bg:'rgba(37,99,235,0.12)',border:'rgba(37,99,235,0.6)',text:'#1e40af'},
+  completed:{bg:'rgba(74,159,165,0.15)',border:'rgba(74,159,165,0.8)',text:'#0f6368'},
+  won:{bg:'rgba(22,163,74,0.12)',border:'rgba(22,163,74,0.7)',text:'#14532d'}
+};
+
+var statusBadgeMap={
+  progress:'<span class="badge badge-progress">In Progress</span>',
+  bidding:'<span class="badge badge-bidding">Bidding</span>',
+  completed:'<span class="badge badge-completed">Completed</span>',
+  won:'<span class="badge badge-won">Won</span>'
+};
+
+function buildGantt(){
+  var tbody=document.getElementById('gantt-body');
+  if(!tbody) return;
+  var total=12; var todayMonth=5.6;
+  var html='';
+  ganttProjects.forEach(function(p){
+    var c=statusColors[p.status]||statusColors.bidding;
+    var startPct=((p.start-1)/total*100).toFixed(1);
+    var widthPct=((p.end-p.start)/total*100).toFixed(1);
+    var todayPct=(todayMonth/total*100).toFixed(1);
+    html+='<tr class="gantt-row">'
+      +'<td><div class="gantt-proj-name">'+p.name+'</div><div class="gantt-proj-client">'+p.client+'</div></td>'
+      +'<td>'+statusBadgeMap[p.status]+'</td>'
+      +'<td colspan="12" style="padding:4px 8px;border-left:1px solid var(--border);">'
+        +'<div class="gantt-timeline">'
+          +'<div class="today-line" style="left:'+todayPct+'%"></div>'
+          +'<div class="gantt-bar" style="left:'+startPct+'%;width:'+widthPct+'%;background:'+c.bg+';border:1px solid '+c.border+';color:'+c.text+';">'
+            +p.name
+          +'</div>'
+        +'</div>'
+      +'</td>'
+      +'</tr>';
+  });
+  tbody.innerHTML=html;
+}
+buildGantt();
+
+/* ---- PIPELINE GANTT (per-week, Jun-Jul) ---- */
+var pipelineDeals=[
+  {name:'Helpdesk App',client:'RS Haji',stage:'lead',value:'Rp 18M',startW:0,endW:4},
+  {name:'Inventory System',client:'PT Maju Jaya',stage:'lead',value:'Rp 30M',startW:0.5,endW:5},
+  {name:'CRM System',client:'CV Berkah',stage:'quotation',value:'Rp 45M',startW:1,endW:6},
+  {name:'Mobile App Kasir',client:'Toko Makmur',stage:'quotation',value:'Rp 12M',startW:2,endW:5},
+  {name:'HR Management',client:'PT Sejahtera',stage:'quotation',value:'Rp 55M',startW:1.5,endW:7},
+  {name:'Smart Presensi',client:'Pabrik Surya',stage:'presentation',value:'Rp 28M',startW:3,endW:6},
+  {name:'Reporting Dashboard',client:'Dinas Pendidikan',stage:'presentation',value:'Rp 40M',startW:3.5,endW:7},
+  {name:'Puskesmas System',client:'Dinkes',stage:'won',value:'Rp 15M',startW:0,endW:3},
+  {name:'Web Profil Desa',client:'Desa Rungkut',stage:'lost',value:'Rp 5M',startW:0,endW:2}
+];
+
+var stageColors={
+  lead:{bg:'rgba(124,58,237,0.15)',border:'rgba(124,58,237,0.6)',text:'#5b21b6'},
+  quotation:{bg:'rgba(37,99,235,0.12)',border:'rgba(37,99,235,0.6)',text:'#1e40af'},
+  presentation:{bg:'rgba(217,119,6,0.15)',border:'rgba(217,119,6,0.7)',text:'#92400e'},
+  won:{bg:'rgba(22,163,74,0.12)',border:'rgba(22,163,74,0.7)',text:'#14532d'},
+  lost:{bg:'rgba(220,38,38,0.08)',border:'rgba(220,38,38,0.4)',text:'#991b1b'}
+};
+
+var stageBadgeMap={
+  lead:'<span class="badge badge-lead">Lead</span>',
+  quotation:'<span class="badge badge-bidding">Quotation</span>',
+  presentation:'<span class="badge badge-progress">Presentation</span>',
+  won:'<span class="badge badge-won">Won</span>',
+  lost:'<span class="badge badge-lost">Lost</span>'
+};
+
+function buildPipelineGantt(){
+  var tbody=document.getElementById('pipeline-gantt-body');
+  if(!tbody) return;
+  var total=8; var todayW=2.5;
+  var html='';
+  pipelineDeals.forEach(function(d){
+    var c=stageColors[d.stage]||stageColors.lead;
+    var startPct=(d.startW/total*100).toFixed(1);
+    var widthPct=((d.endW-d.startW)/total*100).toFixed(1);
+    var todayPct=(todayW/total*100).toFixed(1);
+    var opacity=d.stage==='lost'?'opacity:0.5;':'' ;
+    html+='<tr class="gantt-row" style="'+opacity+'">'
+      +'<td><div class="gantt-proj-name">'+d.name+'</div><div class="gantt-proj-client">'+d.client+'</div></td>'
+      +'<td>'+stageBadgeMap[d.stage]+'</td>'
+      +'<td style="font-size:11px;font-weight:600;color:var(--teal)">'+d.value+'</td>'
+      +'<td colspan="8" style="padding:4px 8px;border-left:1px solid var(--border);">'
+        +'<div class="gantt-timeline">'
+          +'<div class="today-line" style="left:'+todayPct+'%"></div>'
+          +'<div class="gantt-bar" style="left:'+startPct+'%;width:'+widthPct+'%;background:'+c.bg+';border:1px solid '+c.border+';color:'+c.text+';">'
+            +d.name
+          +'</div>'
+        +'</div>'
+      +'</td>'
+      +'</tr>';
+  });
+  tbody.innerHTML=html;
+}
+buildPipelineGantt();
+
+/* ---- PIPELINE VIEW TOGGLE ---- */
+function switchPipelineView(mode){
+  document.getElementById('view-kanban').style.display = mode==='kanban'?'block':'none';
+  document.getElementById('view-timeline').style.display = mode==='timeline'?'block':'none';
+  document.getElementById('btn-kanban').classList.toggle('active', mode==='kanban');
+  document.getElementById('btn-timeline').classList.toggle('active', mode==='timeline');
+}
+
+/* ---- FILTER CHIPS (visual only) ---- */
+document.querySelectorAll('.filter-chips').forEach(function(group){
+  group.querySelectorAll('.chip').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      group.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+      chip.classList.add('active');
+    });
+  });
+});
+
+/* ---- TAB BAR (visual only) ---- */
+document.querySelectorAll('.tab-bar').forEach(function(bar){
+  bar.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      bar.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      tab.classList.add('active');
+    });
+  });
+});
+</script>
+</body>
+</html>
