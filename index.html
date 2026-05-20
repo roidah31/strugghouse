@@ -282,6 +282,38 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* TEAL ACCENT CARD */
 .accent-card{background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:10px;padding:14px 16px;}
+
+/* ROLE TOGGLE */
+.role-toggle{display:flex;gap:2px;background:var(--bg2);border-radius:8px;padding:3px;border:1px solid var(--border);}
+.role-btn{padding:4px 11px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);transition:all .15s;user-select:none;white-space:nowrap;}
+.role-btn:hover:not(.active){color:var(--navy);background:var(--white);}
+.role-btn.active[data-role="admin"]{background:var(--navy);color:#fff;}
+.role-btn.active[data-role="sales"]{background:#2563eb;color:#fff;}
+.role-btn.active[data-role="programmer"]{background:var(--teal);color:#fff;}
+body.dark .role-btn:hover:not(.active){background:var(--bg2);}
+
+/* PIC ROW (kanban cards) */
+.pic-row{display:flex;align-items:center;gap:5px;margin-top:5px;padding-top:5px;border-top:1px solid var(--border);}
+.pic-mini{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#fff;flex-shrink:0;}
+.pic-label{font-size:10px;color:var(--text3);}
+.pic-name{font-size:10px;color:var(--text2);font-weight:500;}
+
+/* DEADLINE TAGS */
+.dl-tag{font-size:10px;font-weight:500;padding:1px 5px;border-radius:4px;white-space:nowrap;}
+.dl-ok{background:var(--s-won-bg);color:var(--s-won);}
+.dl-warn{background:var(--s-progress-bg);color:var(--s-progress);}
+.dl-over{background:var(--s-lost-bg);color:var(--s-lost);}
+
+/* ROLE DASHBOARD SECTIONS */
+[data-show]{transition:opacity .15s;}
+.prog-project-card{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
+.prog-project-header{display:flex;align-items:center;justify-content:space-between;}
+.prog-project-name{font-size:13px;font-weight:500;color:var(--navy);}
+.prog-project-client{font-size:11px;color:var(--text3);}
+.prog-project-meta{display:flex;align-items:center;gap:8px;}
+.sales-deal-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);margin-bottom:6px;}
+.sales-deal-name{font-size:12px;font-weight:500;color:var(--navy);flex:1;}
+.sales-deal-val{font-size:12px;font-weight:700;color:var(--teal);white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -307,10 +339,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </nav>
   <div class="sidebar-bottom">
     <div class="user-card">
-      <div class="user-avatar">AD</div>
+      <div class="user-avatar" id="user-avatar-initials">AD</div>
       <div>
-        <div class="user-name">Admin</div>
-        <div class="user-role">admin@strugghouse.com</div>
+        <div class="user-name" id="user-display-name">Admin</div>
+        <div class="user-role" id="user-role-label">Admin</div>
       </div>
     </div>
   </div>
@@ -321,6 +353,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="topbar">
     <span class="topbar-title" id="page-title">Dashboard</span>
     <div class="topbar-actions">
+      <div class="role-toggle" id="role-toggle">
+        <div class="role-btn active" data-role="admin" onclick="toggleRole('admin',this)">Admin</div>
+        <div class="role-btn" data-role="sales" onclick="toggleRole('sales',this)">Sales</div>
+        <div class="role-btn" data-role="programmer" onclick="toggleRole('programmer',this)">Programmer</div>
+      </div>
       <div class="search-bar"><i class="ti ti-search"></i><input type="text" placeholder="Search projects..."></div>
       <label class="theme-toggle" title="Toggle light/dark mode">
         <span class="theme-toggle-label" id="theme-label">Light</span>
@@ -337,11 +374,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <!-- ===== DASHBOARD ===== -->
     <div class="page active" id="page-dashboard">
       <div>
-        <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;">Welcome back, Admin 👋</div>
-        <div style="color:var(--text3);font-size:12px;">Here's what's happening at Strugg House</div>
+        <div style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;" id="dash-greeting">Welcome back, Admin 👋</div>
+        <div style="color:var(--text3);font-size:12px;" id="dash-sub">Here's what's happening at Strugg House</div>
       </div>
 
-      <div class="stats-row">
+      <!-- ADMIN stats -->
+      <div class="stats-row" data-show="admin">
         <div class="stat-card" onclick="showPage('pipeline',document.querySelector('[onclick*=pipeline]'))">
           <div class="stat-icon" style="background:var(--s-bidding-bg);color:var(--s-bidding)"><i class="ti ti-pencil"></i></div>
           <div class="stat-value" style="color:var(--s-bidding)">3</div>
@@ -374,7 +412,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         </div>
       </div>
 
-      <div class="three-col">
+      <!-- SALES stats -->
+      <div class="stats-row" data-show="sales" style="display:none;">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-lead-bg);color:var(--s-lead)"><i class="ti ti-send"></i></div><div class="stat-value" style="color:var(--s-lead)">3</div><div class="stat-label">Leads</div><div class="stat-sub">Rp ~73M potential</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-bidding-bg);color:var(--s-bidding)"><i class="ti ti-file-invoice"></i></div><div class="stat-value" style="color:var(--s-bidding)">4</div><div class="stat-label">Quotation Sent</div><div class="stat-sub">Rp 120M pipeline</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-progress-bg);color:var(--s-progress)"><i class="ti ti-presentation"></i></div><div class="stat-value" style="color:var(--s-progress)">2</div><div class="stat-label">Presentation</div><div class="stat-sub">Rp 68M at stake</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-won-bg);color:var(--s-won)"><i class="ti ti-handshake"></i></div><div class="stat-value" style="color:var(--s-won)">5</div><div class="stat-label">Won This Quarter</div><div class="stat-sub">Rp 187.5M closed</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--teal-light);color:var(--teal)"><i class="ti ti-target-arrow"></i></div><div class="stat-value" style="color:var(--teal)">74%</div><div class="stat-label">Win Rate</div><div class="stat-sub">5 / 7 deals</div></div>
+      </div>
+
+      <!-- PROGRAMMER stats -->
+      <div class="stats-row" data-show="programmer" style="display:none;">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-progress-bg);color:var(--s-progress)"><i class="ti ti-loader"></i></div><div class="stat-value" style="color:var(--s-progress)">2</div><div class="stat-label">My Active Projects</div><div class="stat-sub">Assigned to me</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-lost-bg);color:var(--s-lost)"><i class="ti ti-alert-triangle"></i></div><div class="stat-value" style="color:var(--s-lost)">1</div><div class="stat-label">Near Deadline</div><div class="stat-sub">&lt; 30 days left</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--teal-light);color:var(--teal)"><i class="ti ti-check"></i></div><div class="stat-value" style="color:var(--teal)">65%</div><div class="stat-label">Avg Progress</div><div class="stat-sub">Across my projects</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-won-bg);color:var(--s-won)"><i class="ti ti-trophy"></i></div><div class="stat-value" style="color:var(--s-won)">Rp 24.5M</div><div class="stat-label">My Earnings</div><div class="stat-sub">This year</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--s-bidding-bg);color:var(--s-bidding)"><i class="ti ti-clock"></i></div><div class="stat-value" style="color:var(--s-bidding)">5</div><div class="stat-label">Bids Supported</div><div class="stat-sub">As technical PIC</div></div>
+      </div>
+
+      <div class="three-col" data-show="admin programmer">
         <div class="card">
           <div class="card-header">
             <div><div class="card-title">Active Projects</div><div class="card-sub">Currently in progress</div></div>
@@ -427,7 +483,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-show="admin sales">
         <div class="card-header">
           <div><div class="card-title">Revenue Overview</div><div class="card-sub">Monthly earnings — 2025</div></div>
         </div>
@@ -440,6 +496,107 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <canvas id="revenueChart" role="img" aria-label="Bar chart of monthly revenue Jan-Jun 2025">Monthly revenue 2025</canvas>
         </div>
       </div>
+
+      <!-- ===== SALES DASHBOARD SECTION ===== -->
+      <div data-show="sales" style="display:none;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Hot Deals — Needs Closing</div><div class="card-sub">Presentation &amp; late-stage quotation</div></div></div>
+          <div class="sales-deal-row">
+            <div style="flex:1"><div class="sales-deal-name">Reporting Dashboard</div><div style="font-size:10px;color:var(--text3)">Dinas Pendidikan</div></div>
+            <span class="badge badge-progress">Presentation</span>
+            <div class="pic-row" style="border:none;margin:0;padding:0;"><div class="pic-mini" style="background:var(--navy)">BI</div><span class="pic-name">Bilal</span></div>
+            <div class="sales-deal-val">Rp 40M</div>
+            <span class="dl-tag dl-warn">18 Jun</span>
+          </div>
+          <div class="sales-deal-row">
+            <div style="flex:1"><div class="sales-deal-name">Smart Presensi</div><div style="font-size:10px;color:var(--text3)">Pabrik Surya Mas</div></div>
+            <span class="badge badge-progress">Presentation</span>
+            <div class="pic-row" style="border:none;margin:0;padding:0;"><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div>
+            <div class="sales-deal-val">Rp 28M</div>
+            <span class="dl-tag dl-warn">15 Jun</span>
+          </div>
+          <div class="sales-deal-row">
+            <div style="flex:1"><div class="sales-deal-name">HR Management</div><div style="font-size:10px;color:var(--text3)">PT Sejahtera</div></div>
+            <span class="badge badge-bidding">Quotation</span>
+            <div class="pic-row" style="border:none;margin:0;padding:0;"><div class="pic-mini" style="background:var(--teal2)">AS</div><span class="pic-name">Arsya</span></div>
+            <div class="sales-deal-val">Rp 55M</div>
+            <span class="dl-tag dl-ok">25 Mei sent</span>
+          </div>
+          <div class="sales-deal-row">
+            <div style="flex:1"><div class="sales-deal-name">CRM System</div><div style="font-size:10px;color:var(--text3)">CV Berkah Abadi</div></div>
+            <span class="badge badge-bidding">Quotation</span>
+            <div class="pic-row" style="border:none;margin:0;padding:0;"><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div>
+            <div class="sales-deal-val">Rp 45M</div>
+            <span class="dl-tag dl-ok">1 Jun sent</span>
+          </div>
+          <div class="sales-deal-row">
+            <div style="flex:1"><div class="sales-deal-name">Inventory System</div><div style="font-size:10px;color:var(--text3)">PT Maju Jaya</div></div>
+            <span class="badge badge-lead">Lead</span>
+            <div class="pic-row" style="border:none;margin:0;padding:0;"><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div>
+            <div class="sales-deal-val">Rp 30M</div>
+            <span class="dl-tag dl-warn">Qualify</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Sales PIC Performance</div></div>
+          <div class="leaderboard">
+            <div class="leader-row"><div class="leader-rank">#1</div><div class="leader-avatar" style="background:var(--teal)">AR</div><div style="flex:1"><div class="leader-name">Arif</div><div class="leader-stat">3 deals · Rp 93M pipeline</div></div><div class="leader-amount">3 Won</div></div>
+            <div class="leader-row"><div class="leader-rank">#2</div><div class="leader-avatar" style="background:var(--navy)">BI</div><div style="flex:1"><div class="leader-name">Bilal</div><div class="leader-stat">2 deals · Rp 52M pipeline</div></div><div class="leader-amount">2 Won</div></div>
+            <div class="leader-row"><div class="leader-rank">#3</div><div class="leader-avatar" style="background:var(--teal2)">AS</div><div style="flex:1"><div class="leader-name">Arsya</div><div class="leader-stat">2 deals · Rp 80M pipeline</div></div><div class="leader-amount">2 Won</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PROGRAMMER DASHBOARD SECTION ===== -->
+      <div data-show="programmer" style="display:none;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">My Projects</div><div class="card-sub">Developer PIC · progress vs deadline</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="prog-project-card">
+              <div class="prog-project-header">
+                <div><div class="prog-project-name">Clinic Erp System</div><div class="prog-project-client">Dinkes Surabaya</div></div>
+                <div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-progress">In Progress</span><span class="dl-tag dl-warn">42d left</span></div>
+              </div>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:65%;background:var(--s-progress)"></div></div></div>
+              <div class="prog-project-meta"><span style="font-size:11px;color:var(--text2)">65% selesai</span><span style="font-size:10px;color:var(--text3)">·</span><span style="font-size:11px;color:var(--text3)">Deadline: 30 Jun 2026</span><div class="assignees" style="margin-left:auto;"><div class="assignee-dot" style="background:var(--teal)">AR</div><div class="assignee-dot" style="background:var(--navy)">BI</div></div></div>
+            </div>
+            <div class="prog-project-card">
+              <div class="prog-project-header">
+                <div><div class="prog-project-name">SIAKAD API Integration</div><div class="prog-project-client">Internal</div></div>
+                <div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-progress">In Progress</span><span class="dl-tag dl-ok">134d left</span></div>
+              </div>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:25%;background:var(--s-bidding)"></div></div></div>
+              <div class="prog-project-meta"><span style="font-size:11px;color:var(--text2)">25% selesai</span><span style="font-size:10px;color:var(--text3)">·</span><span style="font-size:11px;color:var(--text3)">Deadline: 30 Sep 2026</span><div class="assignees" style="margin-left:auto;"><div class="assignee-dot" style="background:var(--navy)">AR</div></div></div>
+            </div>
+            <div class="prog-project-card" style="opacity:0.7">
+              <div class="prog-project-header">
+                <div><div class="prog-project-name">Cashier Umkm MVP</div><div class="prog-project-client">damin.com</div></div>
+                <div style="display:flex;align-items:center;gap:6px;"><span class="badge badge-bidding">Bidding</span><span class="dl-tag dl-ok">TBD</span></div>
+              </div>
+              <div><div class="progress-wrap"><div class="progress-fill" style="width:0%"></div></div></div>
+              <div class="prog-project-meta"><span style="font-size:11px;color:var(--text2)">Belum mulai</span><span style="font-size:10px;color:var(--text3)">·</span><span style="font-size:11px;color:var(--text3)">Est. start: Jul 2026</span><div class="assignees" style="margin-left:auto;"><div class="assignee-dot" style="background:var(--s-progress)">AR</div><div class="assignee-dot" style="background:var(--teal)">AS</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Deadline Alert</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--s-progress-bg);border-radius:7px;border:1px solid rgba(217,119,6,0.2)"><span style="font-size:12px;color:var(--s-progress);font-weight:500">Clinic Erp System</span><span class="dl-tag dl-warn">42 hari lagi</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--s-won-bg);border-radius:7px;border:1px solid rgba(22,163,74,0.2)"><span style="font-size:12px;color:var(--s-won);font-weight:500">SIAKAD Integration</span><span class="dl-tag dl-ok">134 hari lagi</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Workload</div></div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:12px;color:var(--text2)">2 project aktif · 1 bidding</div>
+              <div style="font-size:12px;color:var(--text2)">Tech stack: Laravel · Vue · MySQL</div>
+              <div style="margin-top:4px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;">Kapasitas terpakai</div><div class="progress-wrap"><div class="progress-fill" style="width:70%;background:var(--teal)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">70%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <!-- ===== PIPELINE ===== -->
@@ -469,40 +626,40 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <div class="kanban-col">
             <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-lead)">Leads</span><span class="kanban-col-count">3</span></div>
             <div class="kanban-cards">
-              <div class="kanban-card"><div class="kanban-card-name">Helpdesk App</div><div class="kanban-card-client">RS Haji Surabaya</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 18M</span><span class="kanban-card-date">10 Jun</span></div></div>
-              <div class="kanban-card"><div class="kanban-card-name">Inventory System</div><div class="kanban-card-client">PT Maju Jaya</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 30M</span><span class="kanban-card-date">8 Jun</span></div></div>
-              <div class="kanban-card"><div class="kanban-card-name">E-Learning Platform</div><div class="kanban-card-client">SMK Negeri 5</div><div class="kanban-card-footer"><span class="kanban-card-value">~Rp 25M</span><span class="kanban-card-date">5 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Helpdesk App</div><div class="kanban-card-client">RS Haji Surabaya</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy)">BI</div><span class="pic-name">Bilal</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 18M</span><span class="kanban-card-date">10 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Inventory System</div><div class="kanban-card-client">PT Maju Jaya</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 30M</span><span class="kanban-card-date">8 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">E-Learning Platform</div><div class="kanban-card-client">SMK Negeri 5</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal2)">AS</div><span class="pic-name">Arsya</span></div><div class="kanban-card-footer"><span class="kanban-card-value">~Rp 25M</span><span class="kanban-card-date">5 Jun</span></div></div>
             </div>
           </div>
           <div class="kanban-col">
             <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-bidding)">Quotation Sent</span><span class="kanban-col-count">4</span></div>
             <div class="kanban-cards">
-              <div class="kanban-card"><div class="kanban-card-name">CRM System</div><div class="kanban-card-client">CV Berkah Abadi</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 45M</span><span class="kanban-card-date">Kirim 1 Jun</span></div></div>
-              <div class="kanban-card"><div class="kanban-card-name">Mobile App Kasir</div><div class="kanban-card-client">Toko Makmur</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 12M</span><span class="kanban-card-date">Kirim 28 Mei</span></div></div>
-              <div class="kanban-card"><div class="kanban-card-name">HR Management</div><div class="kanban-card-client">PT Sejahtera</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 55M</span><span class="kanban-card-date">Kirim 25 Mei</span></div></div>
-              <div class="kanban-card"><div class="kanban-card-name">POS Integration</div><div class="kanban-card-client">Café Nusantara</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 8M</span><span class="kanban-card-date">Kirim 20 Mei</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">CRM System</div><div class="kanban-card-client">CV Berkah Abadi</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 45M</span><span class="kanban-card-date">Kirim 1 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Mobile App Kasir</div><div class="kanban-card-client">Toko Makmur</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy)">BI</div><span class="pic-name">Bilal</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 12M</span><span class="kanban-card-date">Kirim 28 Mei</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">HR Management</div><div class="kanban-card-client">PT Sejahtera</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal2)">AS</div><span class="pic-name">Arsya</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 55M</span><span class="kanban-card-date">Kirim 25 Mei</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">POS Integration</div><div class="kanban-card-client">Café Nusantara</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy2)">RO</div><span class="pic-name">Roidah</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 8M</span><span class="kanban-card-date">Kirim 20 Mei</span></div></div>
             </div>
           </div>
           <div class="kanban-col">
             <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-progress)">Presentation</span><span class="kanban-col-count">2</span></div>
             <div class="kanban-cards">
-              <div class="kanban-card"><div class="kanban-card-name">Smart Presensi</div><div class="kanban-card-client">Pabrik Surya Mas</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 28M</span><span class="kanban-card-date">15 Jun</span></div></div>
-              <div class="kanban-card"><div class="kanban-card-name">Reporting Dashboard</div><div class="kanban-card-client">Dinas Pendidikan</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 40M</span><span class="kanban-card-date">18 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Smart Presensi</div><div class="kanban-card-client">Pabrik Surya Mas</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 28M</span><span class="kanban-card-date">15 Jun</span></div></div>
+              <div class="kanban-card"><div class="kanban-card-name">Reporting Dashboard</div><div class="kanban-card-client">Dinas Pendidikan</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy)">BI</div><span class="pic-name">Bilal</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 40M</span><span class="kanban-card-date">18 Jun</span></div></div>
             </div>
           </div>
           <div class="kanban-col">
             <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-won)">Deal / Won</span><span class="kanban-col-count">5</span></div>
             <div class="kanban-cards">
-              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">Puskesmas System</div><div class="kanban-card-client">Dinkes Surabaya</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 15M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
-              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">UAB Website</div><div class="kanban-card-client">Univ. Adi Buana</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 22M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
-              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">Asset Management</div><div class="kanban-card-client">Univ. PGRI</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 35M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
+              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">Puskesmas System</div><div class="kanban-card-client">Dinkes Surabaya</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal)">AR</div><span class="pic-name">Arif</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 15M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
+              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">UAB Website</div><div class="kanban-card-client">Univ. Adi Buana</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--teal2)">AS</div><span class="pic-name">Arsya</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 22M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
+              <div class="kanban-card" style="border-color:var(--s-won);border-left:3px solid var(--s-won)"><div class="kanban-card-name">Asset Management</div><div class="kanban-card-client">Univ. PGRI</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy)">BI</div><span class="pic-name">Bilal</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 35M</span><span class="badge badge-won" style="font-size:10px;padding:1px 6px">Won ✓</span></div></div>
             </div>
           </div>
           <div class="kanban-col">
             <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--s-lost)">Lost</span><span class="kanban-col-count">2</span></div>
             <div class="kanban-cards">
-              <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-name">Web Profil Desa</div><div class="kanban-card-client">Desa Rungkut</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 5M</span><span class="badge badge-lost" style="font-size:10px;padding:1px 6px">Lost</span></div></div>
-              <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-name">Absensi QR</div><div class="kanban-card-client">SMA Negeri 2</div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 10M</span><span class="badge badge-lost" style="font-size:10px;padding:1px 6px">Lost</span></div></div>
+              <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-name">Web Profil Desa</div><div class="kanban-card-client">Desa Rungkut</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy2)">RO</div><span class="pic-name">Roidah</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 5M</span><span class="badge badge-lost" style="font-size:10px;padding:1px 6px">Lost</span></div></div>
+              <div class="kanban-card" style="opacity:0.6"><div class="kanban-card-name">Absensi QR</div><div class="kanban-card-client">SMA Negeri 2</div><div class="pic-row"><span class="pic-label">Sales PIC:</span><div class="pic-mini" style="background:var(--navy2)">FA</div><span class="pic-name">Farid</span></div><div class="kanban-card-footer"><span class="kanban-card-value">Rp 10M</span><span class="badge badge-lost" style="font-size:10px;padding:1px 6px">Lost</span></div></div>
             </div>
           </div>
         </div>
@@ -561,13 +718,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       </div>
       <div class="card" style="padding:0;overflow:hidden;">
         <div class="project-list">
-          <div class="project-row header-row"><span>Project / Client</span><span>Assignees</span><span>Status</span><span>Progress</span><span>Value</span></div>
-          <div class="project-row"><div><div class="project-name">Clinic Erp System</div><div class="project-client">Dinkes Surabaya</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--teal)">AR</div><div class="assignee-dot" style="background:var(--navy)">BI</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:65%;background:var(--s-progress)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">65%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 15M</div></div>
-          <div class="project-row"><div><div class="project-name">UAB Website Redesign</div><div class="project-client">Univ. Adi Buana</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-won)">AS</div><div class="assignee-dot" style="background:var(--s-progress)">FA</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:40%;background:var(--s-progress)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">40%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 22M</div></div>
-          <div class="project-row"><div><div class="project-name">Asset Management PGRI</div><div class="project-client">Universitas PGRI</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-lost)">BI</div><div class="assignee-dot" style="background:var(--teal)">FA</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:80%;background:var(--teal)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">80%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 35M</div></div>
-          <div class="project-row"><div><div class="project-name">SIAKAD API Integration</div><div class="project-client">Internal</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--navy)">AR</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:25%;background:var(--s-lost)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">25%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 8M</div></div>
-          <div class="project-row"><div><div class="project-name">Fun Run Event Landing</div><div class="project-client">UAB Event</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--navy2)">RO</div></div><span class="badge badge-completed">Completed</span><div><div class="progress-wrap"><div class="progress-fill" style="width:100%;background:var(--s-completed)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">100%</div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 5M</div></div>
-          <div class="project-row"><div><div class="project-name">Cashier Umkm MVP</div><div class="project-client">damin.com</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-progress)">AR</div><div class="assignee-dot" style="background:var(--teal)">AS</div></div><span class="badge badge-bidding">Bidding</span><div><div class="progress-wrap"><div class="progress-fill" style="width:0%"></div></div><div style="font-size:10px;color:var(--text3);margin-top:3px">—</div></div><div style="font-size:12px;font-weight:700;color:var(--s-bidding)">Rp 50M</div></div>
+          <div class="project-row header-row"><span>Project / Client</span><span>Dev PIC</span><span>Status</span><span>Progress · Deadline</span><span>Value</span></div>
+          <div class="project-row"><div><div class="project-name">Clinic Erp System</div><div class="project-client">Dinkes Surabaya</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--teal)">AR</div><div class="assignee-dot" style="background:var(--navy)">BI</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:65%;background:var(--s-progress)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:10px;color:var(--text3)">65%</span><span class="dl-tag dl-warn">42d left</span></div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 15M</div></div>
+          <div class="project-row"><div><div class="project-name">UAB Website Redesign</div><div class="project-client">Univ. Adi Buana</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-won)">AS</div><div class="assignee-dot" style="background:var(--s-progress)">FA</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:40%;background:var(--s-progress)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:10px;color:var(--text3)">40%</span><span class="dl-tag dl-warn">57d left</span></div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 22M</div></div>
+          <div class="project-row"><div><div class="project-name">Asset Management PGRI</div><div class="project-client">Universitas PGRI</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-lost)">BI</div><div class="assignee-dot" style="background:var(--teal)">FA</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:80%;background:var(--teal)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:10px;color:var(--text3)">80%</span><span class="dl-tag dl-warn">12d left</span></div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 35M</div></div>
+          <div class="project-row"><div><div class="project-name">SIAKAD API Integration</div><div class="project-client">Internal</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--navy)">AR</div></div><span class="badge badge-progress">In Progress</span><div><div class="progress-wrap"><div class="progress-fill" style="width:25%;background:var(--s-bidding)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:10px;color:var(--text3)">25%</span><span class="dl-tag dl-ok">134d left</span></div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 8M</div></div>
+          <div class="project-row"><div><div class="project-name">Fun Run Event Landing</div><div class="project-client">UAB Event</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--navy2)">RO</div></div><span class="badge badge-completed">Completed</span><div><div class="progress-wrap"><div class="progress-fill" style="width:100%;background:var(--s-completed)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:10px;color:var(--text3)">100%</span><span class="dl-tag dl-ok">Done</span></div></div><div style="font-size:12px;font-weight:700;color:var(--teal)">Rp 5M</div></div>
+          <div class="project-row"><div><div class="project-name">Cashier Umkm MVP</div><div class="project-client">damin.com</div></div><div class="assignees"><div class="assignee-dot" style="background:var(--s-progress)">AR</div><div class="assignee-dot" style="background:var(--teal)">AS</div></div><span class="badge badge-bidding">Bidding</span><div><div class="progress-wrap"><div class="progress-fill" style="width:0%"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span style="font-size:10px;color:var(--text3)">—</span><span class="dl-tag" style="font-size:10px;color:var(--text3)">TBD</span></div></div><div style="font-size:12px;font-weight:700;color:var(--s-bidding)">Rp 50M</div></div>
         </div>
       </div>
     </div>
@@ -834,6 +991,93 @@ document.querySelectorAll('.tab-bar').forEach(function(bar){
     });
   });
 });
+
+/* ---- ROLE TOGGLE SYSTEM ---- */
+var activeRoles = new Set(['admin']);
+
+var roleGreetings = {
+  admin:      'Welcome back, Admin 👋',
+  sales:      'Hey Sales Team 👋',
+  programmer: 'Hey Developer 👋',
+  multi:      'Welcome back 👋'
+};
+var roleSubs = {
+  admin:      "Here's what's happening at Strugg House",
+  sales:      'Your pipeline at a glance',
+  programmer: 'Your projects & deadlines',
+  multi:      'Combined view — all your roles'
+};
+var roleNames = {admin:'Admin',sales:'Sales',programmer:'Programmer'};
+var roleColors = {admin:getComputedStyle(document.documentElement).getPropertyValue('--navy'),sales:'#2563eb',programmer:getComputedStyle(document.documentElement).getPropertyValue('--teal')};
+
+function toggleRole(role, el) {
+  if (activeRoles.has(role)) {
+    if (activeRoles.size === 1) return;
+    activeRoles.delete(role);
+    el.classList.remove('active');
+  } else {
+    activeRoles.add(role);
+    el.classList.add('active');
+  }
+  applyRoles();
+}
+
+function applyRoles() {
+  var roles = Array.from(activeRoles);
+  var single = roles.length === 1 ? roles[0] : 'multi';
+
+  /* greeting */
+  document.getElementById('dash-greeting').textContent = roleGreetings[single] || roleGreetings.multi;
+  document.getElementById('dash-sub').textContent = roleSubs[single] || roleSubs.multi;
+
+  /* show/hide dashboard sections */
+  document.querySelectorAll('[data-show]').forEach(function(el) {
+    var allowed = el.getAttribute('data-show').split(' ');
+    var show = allowed.some(function(r){ return activeRoles.has(r); });
+    if (!show) { el.style.display = 'none'; return; }
+    /* restore natural display */
+    if (el.classList.contains('stats-row') || el.classList.contains('three-col') || el.classList.contains('card')) {
+      el.style.display = '';
+    } else {
+      el.style.display = 'flex'; /* role panel divs */
+    }
+  });
+
+  /* sidebar user info */
+  var labelParts = roles.map(function(r){ return roleNames[r]; });
+  document.getElementById('user-role-label').textContent = labelParts.join(' · ');
+
+  var initials = roles.map(function(r){ return r[0].toUpperCase(); }).join('');
+  document.getElementById('user-avatar-initials').textContent = initials;
+  document.getElementById('user-display-name').textContent = labelParts.join(' & ');
+
+  /* nav highlight: programmer → show programmer-relevant pages */
+  var progPages = ['projects','gantt','roadmap','programmers'];
+  var salesPages = ['pipeline','revenue'];
+  document.querySelectorAll('.nav-item').forEach(function(item) {
+    var onclick = item.getAttribute('onclick') || '';
+    var isProg = progPages.some(function(p){ return onclick.indexOf(p) !== -1; });
+    var isSales = salesPages.some(function(p){ return onclick.indexOf(p) !== -1; });
+    if (activeRoles.has('admin')) {
+      item.style.opacity = '';
+    } else if (isProg && !activeRoles.has('programmer') && !activeRoles.has('admin')) {
+      item.style.opacity = '0.35';
+    } else if (isSales && !activeRoles.has('sales') && !activeRoles.has('admin')) {
+      item.style.opacity = '0.35';
+    } else {
+      item.style.opacity = '';
+    }
+  });
+}
+
+/* Fix display for sales/programmer sections on initial apply */
+document.querySelectorAll('[data-show]').forEach(function(el){
+  var allowed = el.getAttribute('data-show').split(' ');
+  if (!allowed.some(function(r){ return activeRoles.has(r); })) {
+    el.style.display = 'none';
+  }
+});
+applyRoles();
 </script>
 </body>
 </html>
